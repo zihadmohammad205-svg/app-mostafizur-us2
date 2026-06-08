@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>م্যাচ - Mr.Mostafizur </title>
+<link rel="stylesheet" href="style.css">
+<style>
+.back-btn {
+  background: none; border: none; color: var(--cyan);
+  font-size: 22px; cursor: pointer; padding: 0 4px;
+  display: flex; align-items: center;
+}
+.match-card {
+  margin: 10px 10px 0;
+  background: var(--card);
+  border: 1.5px solid var(--green);
+  border-radius: 14px;
+  padding: 14px;
+  cursor: pointer;
+  box-shadow: 0 0 10px var(--green-glow);
+  transition: transform 0.2s;
+}
+.match-card:hover { transform: scale(1.01); }
+.match-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.match-logo {
+  width: 44px; height: 44px;
+  border: 2px solid var(--red);
+  border-radius: 50%;
+  background: var(--card2);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--red); font-size: 11px; font-weight: 700;
+  font-family: 'Orbitron', sans-serif;
+  overflow: hidden;
+}
+.match-logo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.match-info { flex: 1; }
+.match-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 13px; font-weight: 700; color: var(--text);
+  letter-spacing: 1px;
+}
+.match-date {
+  font-size: 11px; color: var(--text-dim);
+  font-family: 'Hind Siliguri', sans-serif;
+  margin-top: 2px;
+}
+.match-prizes {
+  display: flex; gap: 16px; margin-bottom: 10px;
+}
+.prize-col { display: flex; flex-direction: column; gap: 3px; }
+.prize-label {
+  font-size: 11px; color: var(--cyan); font-weight: 600;
+  font-family: 'Hind Siliguri', sans-serif;
+  text-decoration: underline;
+}
+.prize-row {
+  font-size: 12px; color: var(--text);
+  font-family: 'Hind Siliguri', sans-serif;
+}
+.match-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 8px;
+}
+.match-count {
+  font-size: 11px; color: var(--text-dim);
+  font-family: 'Hind Siliguri', sans-serif;
+}
+.countdown-mini {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px; color: var(--green);
+  background: var(--card2);
+  border: 1px solid var(--green);
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="header-left">
+    <button class="back-btn" onclick="window.location.href='home.html'">←</button>
+    <div class="header-title" style="margin-left:8px;">
+      <span class="app-name" id="cat-name">MATCHES</span>
+      <span class="user-name" id="h-username">MR.USER</span>
+    </div>
+  </div>
+  <div class="header-balance" id="h-balance">৳:-00.00</div>
+</div>
+
+<div class="page-content" id="match-list">
+  <div class="empty-state">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    লোড হচ্ছে...
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <a class="nav-item active" href="home.html">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+    <span>হোম</span>
+  </a>
+  <a class="nav-item" href="inbox.html"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22,2 15,22 11,13 2,9"/></svg><span>ইনবক্স</span></a>
+  <a class="nav-item" href="wallet.html"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg><span>ওয়ালেট</span></a>
+  <a class="nav-item" href="notification.html"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>নোটিফিকেশন</span></a>
+  <a class="nav-item" href="profile.html"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>প্রফাইল</span></a>
+</nav>
+
+<script type="module">
+import { auth, db } from './firebase.js';
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { ref, onValue, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+const params = new URLSearchParams(location.search);
+const catId = params.get('cat');
+const catName = params.get('name') || 'MATCHES';
+
+const catNameEl = document.getElementById('cat-name');
+if (catNameEl) {
+  catNameEl.textContent = decodeURIComponent(catName);
+}
+
+onAuthStateChanged(auth, async user => {
+  if (!user) { window.location.href = 'index.html'; return; }
+  const snap = await get(ref(db, 'users/' + user.uid));
+  if (snap.exists()) {
+    const d = snap.val();
+    document.getElementById('h-username').textContent = 'MR.' + (d.name || 'USER').toUpperCase();
+    document.getElementById('h-balance').textContent = '৳:-' + (d.balance || 0).toFixed(2);
+  }
+
+  onValue(ref(db, 'matches'), snapMatches => {
+    const all = snapMatches.val();
+    const list = document.getElementById('match-list');
+    if (!all) { list.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>কোন ম্যাচ নেই</div>'; return; }
+
+    const matches = Object.entries(all).filter(([id, m]) => m.category === catId);
+    if (!matches.length) {
+      list.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>কোন ম্যাচ নেই</div>';
+      return;
+    }
+
+    onValue(ref(db, 'matchPlayers'), snapPlayers => {
+      const allPlayers = snapPlayers.val() || {};
+
+      list.innerHTML = matches.map(([id, m]) => {
+        const matchPlayersObj = allPlayers[id] || {};
+        let joined = 0;
+        Object.values(matchPlayersObj).forEach(p => {
+          joined += (p.playerCount || 1);
+        });
+
+        return `
+        <div class="match-card" onclick="window.location.href='match-detail.html?id=${id}'">
+          <div class="match-top">
+            <div class="match-logo">
+              ${m.logoURL ? `<img src="${m.logoURL}">` : 'লোগো'}
+            </div>
+            <div class="match-info">
+              <div class="match-title">${m.title || 'ম্যাচ'}</div>
+              <div class="match-date">${m.matchDate || ''} → ${m.matchTime || ''}</div>
+            </div>
+          </div>
+          <div class="match-prizes">
+            <div class="prize-col">
+              <div class="prize-label">প্রাইস</div>
+              <div class="prize-row">১ম 🥇৳:-${m.prize1||0}</div>
+              <div class="prize-row">২য় 🥈৳:-${m.prize2||0}</div>
+              <div class="prize-row">৩য় 🥉৳:-${m.prize3||0}</div>
+            </div>
+            <div class="prize-col">
+              <div class="prize-label">মোট প্রাইস</div>
+              <div class="prize-row" style="font-size:16px;font-weight:700;color:var(--text)">৳:- ${m.totalPrize||0}</div>
+            </div>
+            <div class="prize-col">
+              <div class="prize-label">এন্টি ফি</div>
+              <div class="prize-row" style="font-size:16px;font-weight:700">৳:- ${m.entryFee||0}</div>
+            </div>
+          </div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${Math.min((joined/(m.maxPlayers||10))*100,100)}%"></div></div>
+          <div class="match-footer">
+            <div class="match-count">${joined} / ${m.maxPlayers||10} জন</div>
+            <div class="countdown-mini" id="cd-${id}">로드...</div>
+          </div>
+        </div>`;
+      }).join('');
+
+      matches.forEach(([id, m]) => startCountdown(id, m.matchDate, m.matchTime));
+    });
+  });
+});
+
+function startCountdown(id, dateStr, timeStr) {
+  const el = document.getElementById('cd-' + id);
+  if (!el || !dateStr || !timeStr) return;
+  function tick() {
+    const target = new Date(dateStr + 'T' + timeStr);
+    const now = new Date();
+    const diff = target - now;
+    if (diff <= 0) { el.textContent = 'শুরু হয়েছে'; return; }
+    const d = Math.floor(diff/86400000);
+    const h = Math.floor((diff%86400000)/3600000);
+    const m = Math.floor((diff%3600000)/60000);
+    const s = Math.floor((diff%60000)/1000);
+    el.textContent = `${d}D ${h}H ${m}M ${s}S`;
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+</script>
+</body>
+</html>

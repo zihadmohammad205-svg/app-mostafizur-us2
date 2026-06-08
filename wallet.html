@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ওয়ালেট - Mr.Mostafizur</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.balance-card {
+  margin: 10px;
+  background: var(--card);
+  border: 1.5px solid var(--blue);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 0 15px var(--blue-glow);
+  text-align: center;
+}
+.balance-label { font-family:'Hind Siliguri',sans-serif; font-size:16px; font-weight:600; margin-bottom:10px; text-decoration:underline; }
+.balance-amount {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 36px; font-weight: 700;
+  color: var(--green);
+  text-shadow: 0 0 20px var(--green-glow);
+  letter-spacing: 3px;
+}
+.balance-currency { font-size: 24px; }
+.action-btns {
+  display: flex; gap: 0;
+  margin-top: 16px;
+  border: 1.5px solid var(--blue);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.action-btn {
+  flex: 1; padding: 13px;
+  background: transparent;
+  border: none;
+  color: var(--cyan);
+  font-family: 'Hind Siliguri', sans-serif;
+  font-size: 15px; font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.action-btn:first-child { border-right: 1px solid var(--blue); }
+.action-btn.active, .action-btn:hover { background: rgba(0,68,255,0.2); }
+.wallet-instructions {
+  margin: 15px 10px;
+  font-family: 'Hind Siliguri', sans-serif;
+  font-size: 14px; color: var(--text-dim);
+  line-height: 2;
+}
+
+/* POPUP / MODAL CSS */
+.wallet-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 6000;
+  padding: 20px;
+}
+.wallet-modal.open { display: flex; }
+.modal-content {
+  background: var(--card);
+  border: 1.5px solid var(--cyan);
+  border-radius: 16px;
+  padding: 20px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 0 25px var(--cyan-glow);
+  position: relative;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.modal-close-btn {
+  position: absolute;
+  top: 12px; right: 16px;
+  background: none; border: none;
+  color: var(--text-dim); font-size: 22px;
+  cursor: pointer;
+}
+.modal-main-title {
+  font-family: 'Hind Siliguri', sans-serif;
+  font-size: 18px; font-weight: 700;
+  text-align: center; color: var(--cyan);
+  margin-bottom: 16px;
+}
+.payment-tabs { display:flex; gap:10px; margin-bottom:14px; }
+.payment-tab {
+  flex:1; background:var(--bg2); border:1.5px solid var(--blue);
+  border-radius:10px; padding:12px 10px;
+  color:var(--text); font-family:'Hind Siliguri',sans-serif;
+  font-size:15px; font-weight:700; text-align:center;
+  cursor:pointer; transition:all 0.2s;
+}
+.payment-tab.active { border-color:var(--cyan); box-shadow:0 0 10px var(--cyan-glow); color:var(--cyan); }
+.form-title {
+  font-family:'Hind Siliguri',sans-serif; font-size:16px;
+  font-weight:700; text-align:center; color: var(--text);
+  margin-top: 10px; margin-bottom:4px;
+}
+.form-instructions {
+  font-family:'Hind Siliguri',sans-serif; font-size:13px;
+  color:var(--text-dim); text-align:center; margin-bottom:14px;
+  line-height:1.6; white-space:pre-line;
+}
+.number-highlight {
+  color: var(--cyan);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* কপি বাটন ডিজাইন */
+.btn-copy {
+  background: rgba(0, 255, 255, 0.1);
+  border: 1px solid var(--cyan);
+  border-radius: 4px;
+  color: var(--cyan);
+  font-family: 'Hind Siliguri', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  margin-left: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+.btn-copy:hover {
+  background: var(--cyan);
+  color: #000;
+  box-shadow: 0 0 8px var(--cyan-glow);
+}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="header-left">
+    <div class="header-logo">🎮</div>
+    <div class="header-title">
+      <span class="app-name">Gaming Tournament Zone BD</span>
+      <span class="user-name" id="h-username">MR.USER</span>
+    </div>
+  </div>
+  <div class="header-balance" id="h-balance">৳:-00.00</div>
+</div>
+
+<div class="page-content">
+  <div class="section-title" style="padding-top:10px">ওয়ালেট</div>
+
+  <div class="balance-card">
+    <div class="balance-label">মাই ব্যালেন্স</div>
+    <div class="balance-amount"><span id="bal-amount">00.00</span> <span class="balance-currency">৳</span></div>
+    <div class="action-btns">
+      <button class="action-btn" onclick="window.openWalletModal('deposit')">ডিপোজিট</button>
+      <button class="action-btn" onclick="window.openWalletModal('withdraw')">উইথড্র</button>
+    </div>
+    </div>
+ <div class="nirdy" style="padding-top:10px">নির্দশনা</div>
+
+  <div class="wallet-instructions" id="wallet-instructions">
+    • সর্বনিম্ন ডিপোজিট  ২০ টাকা এবং সর্বনিম্ন উইথড্র ৫০ টাকা।<br>
+    • প্রতি দিন সকাল ১১:০০ টা এবং সন্দা ০৬:০০ এবং রাত ১০:০০ টা এর সময় সকল ডিপোজিট রিকোয়েস্ট এর টাকা একাউন্টে  এড করা হয়।  <br>
+    • ভুল নম্বর বা ভুল ট্রানজেকশন আইডি দিলে আপনার  		        রিকোয়েস্ট 	 বাতিল করা হবে।<br> • <br>• 
+    </div>
+ </div>
+<div class="wallet-modal" id="wallet-popup-modal">
+  <div class="modal-content">
+    <button class="modal-close-btn" onclick="window.closeWalletModal()">×</button>
+    <div class="modal-main-title" id="modal-header-title">ডিপোজিট ফর্ম</div>
+    
+    <div class="payment-tabs">
+      <div class="payment-tab active" id="modal-tab-bkash" onclick="window.switchPopupMethod('bkash')">বিকাশ</div>
+      <div class="payment-tab" id="modal-tab-nagad" onclick="window.switchPopupMethod('nagad')">নগদ</div>
+    </div>
+
+    <div class="form-title" id="modal-method-title">বিকাশ</div>
+    <div class="form-instructions" id="modal-instructions-text">লোড হচ্ছে...</div>
+
+    <div id="modal-form-inputs"></div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <a class="nav-item" href="home.html"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg><span>হোম</span></a>
+  <a class="nav-item" href="inbox.html"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22,2 15,22 11,13 2,9"/></svg><span>ইনবক্স</span></a>
+  <a class="nav-item active" href="wallet.html"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg><span>ওয়ালেট</span></a>
+  <a class="nav-item" href="notification.html"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>নোটিফিকেশন</span></a>
+  <a class="nav-item" href="profile.html"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>প্রফাইল</span></a>
+</nav>
+
+<div class="toast" id="toast"></div>
+<div class="loading-overlay" id="loading" style="display:none"><div class="spinner"></div></div>
+
+<script type="module">
+import { auth, db } from './firebase.js';
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { ref, push, onValue, runTransaction, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+let currentUser = null;
+let userData = null;
+let currentMode = 'deposit'; 
+let selectedMethod = 'bkash'; 
+let adminNumbers = { bkash: 'লোড হচ্ছে...', nagad: 'লোড হচ্ছে...' }; 
+
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  if (t) {
+    t.textContent = msg; t.className = 'toast show ' + type;
+    setTimeout(() => t.className = 'toast', 3000);
+  }
+}
+
+function showLoading(v) { 
+  const loader = document.getElementById('loading');
+  if (loader) loader.style.display = v ? 'flex' : 'none'; 
+}
+
+showLoading(true);
+
+// পেমেন্ট নম্বরের পাথ এডমিনের সেটিংস অনুযায়ী হ্যান্ডেল করা
+onValue(ref(db, 'settings/paymentInstructions'), snap => {
+  const d = snap.val() || {};
+  adminNumbers.bkash = d.bkash || 'নম্বর সেট নেই';
+  adminNumbers.nagad = d.nagad || 'নম্বর সেট নেই';
+  
+  const modal = document.getElementById('wallet-popup-modal');
+  if (modal && modal.classList.contains('open')) {
+    updateInstructionsDisplay();
+  }
+});
+
+onAuthStateChanged(auth, async user => {
+  if (!user) { showLoading(false); window.location.href = 'index.html'; return; }
+  currentUser = user;
+  
+  onValue(ref(db, 'users/' + user.uid), snap => {
+    if (!snap.exists()) { showLoading(false); return; }
+    userData = snap.val();
+    
+    const nameEl = document.getElementById('h-username');
+    if (nameEl && userData.name) nameEl.textContent = 'MR.' + userData.name.toUpperCase();
+    
+    const bal = (userData.balance || 0).toFixed(2);
+    if (document.getElementById('h-balance')) document.getElementById('h-balance').textContent = '৳:-' + bal;
+    if (document.getElementById('bal-amount')) document.getElementById('bal-amount').textContent = bal;
+    
+    showLoading(false);
+  }, () => showLoading(false));
+});
+
+function updateInstructionsDisplay() {
+  const instructionsText = document.getElementById('modal-instructions-text');
+  if (!instructionsText) return;
+
+  const currentNumber = selectedMethod === 'bkash' ? adminNumbers.bkash : adminNumbers.nagad;
+  const methodLabel = selectedMethod === 'bkash' ? 'বিকাশ' : 'নগদ';
+
+  if (currentMode === 'deposit') {
+    instructionsText.innerHTML = `আমাদের পার্সোনাল <span class="number-highlight">${methodLabel}</span> নাম্বারে টাকা সেন্ড মানি করুন।<br>👉 নম্বর: <span class="number-highlight" id="admin-num-text">${currentNumber}</span><button class="btn-copy" onclick="window.copyToClipboard('${currentNumber}')">কপি করুন</button><br>টাকা পাঠানোর পর নিচে নম্বর এবং Trx ID দিয়ে সাবমিট করুন।`;
+  } else {
+    instructionsText.innerHTML = `আপনার সঠিক <span class="number-highlight">${methodLabel}</span> নম্বর ও অ্যামাউন্ট দিন।<br>প্রতিদিন রাত ১০:০০ থেকে ১১:০০ টার ভিতরে সকল উইথড্র টাকা পেমেন্ট করা হয় ।`;
+  }
+}
+
+window.copyToClipboard = (text) => {
+  if (!text || text === 'লোড হচ্ছে...' || text === 'নম্বর সেট নেই') {
+    showToast('বৈধ কোনো নম্বর পাওয়া যায়নি!', 'error');
+    return;
+  }
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('নম্বর কপি করা হয়েছে!', 'success');
+  }).catch(() => {
+    showToast('কপি করা সম্ভব হয়নি', 'error');
+  });
+};
+
+function renderPopupForm() {
+  const tabBkash = document.getElementById('modal-tab-bkash');
+  const tabNagad = document.getElementById('modal-tab-nagad');
+  const methodTitle = document.getElementById('modal-method-title');
+  const formInputsContainer = document.getElementById('modal-form-inputs');
+
+  if (tabBkash) tabBkash.classList.toggle('active', selectedMethod === 'bkash');
+  if (tabNagad) tabNagad.classList.toggle('active', selectedMethod === 'nagad');
+  if (methodTitle) methodTitle.textContent = selectedMethod === 'bkash' ? 'বিকাশ' : 'নগদ';
+
+  updateInstructionsDisplay();
+
+  if (currentMode === 'deposit') {
+    formInputsContainer.innerHTML = `
+      <div class="input-group">
+        <input type="tel" class="neon-input no-icon" id="dep-phone" placeholder="মোবাইল নম্বর" style="border-color:var(--red)">
+      </div>
+      <div class="input-group">
+        <input type="text" class="neon-input no-icon" id="dep-trx" placeholder="Trx id" style="border-color:var(--red)">
+      </div>
+      <div class="input-group" style="margin-bottom:14px">
+        <input type="number" class="neon-input no-icon" id="dep-amount" placeholder="টাকার পরিমাণ" style="border-color:var(--red)">
+      </div>
+      <button class="btn-submit" onclick="window.submitDeposit()">
+        SUBMIT
+        <svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22,2 15,22 11,13 2,9"/></svg>
+      </button>
+    `;
+  } else {
+    formInputsContainer.innerHTML = `
+      <div class="input-group">
+        <input type="tel" class="neon-input no-icon" id="with-phone" placeholder="মোবাইল নম্বর" style="border-color:var(--red)">
+      </div>
+      <div class="input-group" style="margin-bottom:14px">
+        <input type="number" class="neon-input no-icon" id="with-amount" placeholder="টাকার পরিমাণ" style="border-color:var(--red)">
+      </div>
+      <button class="btn-submit" onclick="window.submitWithdraw()">
+        SUBMIT
+        <svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22,2 15,22 11,13 2,9"/></svg>
+      </button>
+    `;
+  }
+}
+
+window.openWalletModal = (mode) => {
+  currentMode = mode;
+  selectedMethod = 'bkash'; 
+  
+  const modal = document.getElementById('wallet-popup-modal');
+  const modalHeader = document.getElementById('modal-header-title');
+  
+  if (modalHeader) {
+    modalHeader.textContent = mode === 'deposit' ? 'ডিপোজিট ফর্ম' : 'উইথড্র ফর্ম';
+  }
+  
+  if (modal) modal.classList.add('open');
+  renderPopupForm();
+};
+
+window.closeWalletModal = () => {
+  const modal = document.getElementById('wallet-popup-modal');
+  if (modal) modal.classList.remove('open');
+};
+
+window.switchPopupMethod = (method) => {
+  selectedMethod = method;
+  renderPopupForm();
+};
+
+window.submitDeposit = async () => {
+  if (!currentUser) return showToast('দয়া করে অপেক্ষা করুন...', 'error');
+  const phone = document.getElementById('dep-phone').value.trim();
+  const trx = document.getElementById('dep-trx').value.trim();
+  const amount = parseFloat(document.getElementById('dep-amount').value);
+  if (!phone || !trx || !amount) return showToast('সব ঘর পূরণ করুন', 'error');
+  if (amount < 20) return showToast('ন্যূনতম ২০ টাকা', 'error');
+
+  showLoading(true);
+  try {
+    await push(ref(db, 'transactions'), {
+      uid: currentUser.uid,
+      userName: userData?.name || 'Unknown',
+      type: 'deposit',
+      method: selectedMethod,
+      phone, trx, amount,
+      status: 'pending',
+      time: Date.now()
+    });
+    showToast('ডিপোজিট রিকোয়েস্ট পাঠানো হয়েছে!', 'success');
+    window.closeWalletModal();
+  } catch(e) {
+    showToast('সমস্যা হয়েছে', 'error');
+  } finally { showLoading(false); }
+};
+
+window.submitWithdraw = async () => {
+  if (!currentUser) return showToast('দয়া করে অপেক্ষা করুন...', 'error');
+  const phone = document.getElementById('with-phone').value.trim();
+  const amount = parseFloat(document.getElementById('with-amount').value);
+  if (!phone || !amount) return showToast('সব ঘর পূরণ করুন', 'error');
+  if (amount < 50) return showToast('ন্যূনতম ৫০ টাকা', 'error');
+  
+  showLoading(true);
+  try {
+    const userBalanceRef = ref(db, 'users/' + currentUser.uid);
+    const newTxRef = push(ref(db, 'transactions'));
+    let isCommitted = false;
+
+    // ট্রানজেকশনের মাধ্যমে ডেবিট অপারেশন সফলভাবে সম্পন্ন করা নিশ্চিত করা
+    await runTransaction(userBalanceRef, (currentData) => {
+      if (!currentData) return currentData;
+      const currentBalance = currentData.balance || 0;
+      if (amount > currentBalance) {
+        return; 
+      }
+      currentData.balance = currentBalance - amount;
+      isCommitted = true;
+      return currentData;
+    });
+
+    if (!isCommitted) {
+      showToast('ব্যালেন্স পর্যাপ্ত নয়!', 'error');
+      showLoading(false);
+      return;
+    }
+
+    // ট্রানজেকশন সফল হলেই কেবল ডেটাবেজে উইথড্র রিকোয়েস্ট রাইট করা হচ্ছে
+    await set(newTxRef, {
+      uid: currentUser.uid,
+      userName: userData?.name || 'Unknown',
+      type: 'withdraw',
+      method: selectedMethod,
+      phone, amount,
+      status: 'pending',
+      time: Date.now()
+    });
+
+    showToast('উইথড্র রিকোয়েস্ট পাঠানো হয়েছে!', 'success');
+    window.closeWalletModal();
+  } catch(e) {
+    showToast('সমস্যা হয়েছে', 'error');
+  } finally { showLoading(false); }
+};
+</script>
+</body>
+</html>

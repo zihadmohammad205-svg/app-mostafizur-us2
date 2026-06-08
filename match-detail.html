@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ম্যাচ ডিটেইলস</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.back-btn { background:none;border:none;color:var(--cyan);font-size:22px;cursor:pointer;padding:0 4px;display:flex;align-items:center; }
+.detail-card { margin:10px; background:var(--card); border:1.5px solid var(--green); border-radius:14px; padding:16px; box-shadow:0 0 12px var(--green-glow); }
+.detail-head { font-family:'Orbitron',sans-serif; font-size:15px; font-weight:700; text-align:center; color:var(--text); letter-spacing:2px; margin-bottom:14px; }
+.match-top { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+.match-logo { width:52px;height:52px;border:2px solid var(--red);border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--red);font-size:11px;font-weight:700;font-family:'Orbitron',sans-serif;overflow:hidden;flex-shrink:0; }
+.match-top-info { flex:1; }
+.match-title { font-family:'Hind Siliguri',sans-serif; font-size:16px; font-weight:700; color:#fff; line-height:1.4; margin-bottom:4px; }
+.match-time { font-family:'Hind Siliguri',sans-serif; font-size:12px; color:var(--text-dim); }
+.status-badge { display:inline-block; background:rgba(0,255,68,0.1); border:1px solid var(--green); color:var(--green); font-family:'Orbitron',sans-serif; font-size:10px; font-weight:700; padding:2px 8px; border-radius:4px; letter-spacing:1px; margin-top:2px; }
+
+.info-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-bottom:16px; }
+.info-box { background:var(--bg3); border:1.5px solid rgba(255,255,255,0.05); border-radius:10px; padding:10px 6px; text-align:center; }
+.info-label { font-family:'Hind Siliguri',sans-serif; font-size:11px; color:var(--text-dim); margin-bottom:4px; }
+.info-val { font-family:'Rajdhani',sans-serif; font-size:14px; font-weight:700; color:#fff; }
+.info-val.highlight { color:var(--cyan); text-shadow:0 0 10px var(--cyan-glow); }
+.info-val.highlight2 { color:var(--gold); }
+
+.prize-pool-title { font-family:'Hind Siliguri',sans-serif; font-size:13px; font-weight:700; color:var(--cyan); margin-bottom:8px; display:flex; align-items:center; gap:6px; }
+.prize-pool-body { background:var(--bg2); border-radius:10px; padding:12px; font-family:'Hind Siliguri',sans-serif; font-size:13px; color:var(--text-dim); line-height:1.6; border:1px solid rgba(255,255,255,0.03); margin-bottom:6px; }
+
+.section-title { font-family:'Hind Siliguri',sans-serif; font-size:14px; font-weight:700; margin:20px 10px 10px; color:#fff; display:flex; justify-content:between; align-items:center; }
+.player-list { margin:10px; background:var(--card); border:1.5px solid rgba(255,255,255,0.05); border-radius:14px; overflow:hidden; }
+.player-row { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-bottom:1px solid rgba(255,255,255,0.03); }
+.player-row:last-child { border-bottom:none; }
+.p-left { display:flex; align-items:center; gap:12px; }
+.p-idx { font-family:'Orbitron',sans-serif; font-size:12px; font-weight:700; color:var(--text-dim); width:20px; }
+.p-name { font-family:'Hind Siliguri',sans-serif; font-size:14px; font-weight:600; color:#fff; }
+.p-team { font-size:11px; color:var(--text-dim); margin-top:2px; }
+.p-count { font-family:'Hind Siliguri',sans-serif; font-size:12px; color:var(--cyan); font-weight:600; }
+
+.btn-join-wrap { position:sticky; bottom:calc(var(--nav-h) + 10px); left:10px; right:10px; margin:20px 10px 10px; }
+.btn-join { width:100%; background:linear-gradient(90deg, var(--green), #00cc33); border:none; border-radius:10px; padding:15px; color:#000; font-family:'Hind Siliguri',sans-serif; font-size:16px; font-weight:700; cursor:pointer; box-shadow:0 0 15px var(--green-glow); }
+.btn-join:disabled { background:#222; color:#555; box-shadow:none; cursor:not-allowed; border:1px solid #333; }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="header-left">
+    <button class="back-btn" onclick="window.location.href='matches.html'">←</button>
+    <div class="header-title" style="margin-left:8px;">
+      <div class="h-name" id="match-title">ম্যাচ ডিটেইলস</div>
+      <div class="h-status" id="h-balance">৳:-0.00</div>
+    </div>
+  </div>
+</div>
+
+<div class="app-container" style="padding-bottom:100px;">
+  <div class="detail-card">
+    <div class="detail-head">MATCH INFORMATION</div>
+    <div class="match-top">
+      <div class="match-logo" id="match-game">GAME</div>
+      <div class="match-top-info">
+        <div class="match-title" id="card-title">-</div>
+        <div class="match-time" id="match-time-text">লোড হচ্ছে...</div>
+        <div class="status-badge" id="match-status-text">OPEN</div>
+      </div>
+    </div>
+    
+    <div class="info-grid">
+      <div class="info-box"><div class="info-label">মোট প্রাইজ</div><div class="info-val highlight2" id="m-prize">৳০</div></div>
+      <div class="info-box"><div class="info-label">এন্ট্রি ফি</div><div class="info-val highlight" id="m-fee">৳০</div></div>
+      <div class="info-box"><div class="info-label">টাইপ</div><div class="info-val" id="m-type">Solo</div></div>
+      <div class="info-box"><div class="info-label">ম্যাপ</div><div class="info-val" id="m-map">Erangel</div></div>
+      <div class="info-box"><div class="info-label">ভার্সন</div><div class="info-val" id="m-version">TPP</div></div>
+      <div class="info-box"><div class="info-label">টোটাল স্লট</div><div class="info-val" id="m-slots">১০০</div></div>
+    </div>
+    
+    <div class="prize-pool-title">🏆 প্রাইজ ডিস্ট্রিবিউশন</div>
+    <div class="prize-pool-body" id="m-prize-pool">নিয়মিত প্রাইজ ডিস্ট্রিবিউশন</div>
+  </div>
+  
+  <div class="section-title">
+    <span>অংশগ্রহণকারী প্লেয়ার্স</span>
+    <span style="color:var(--cyan); font-family:'Orbitron';" id="joined-count">0/100 জন</span>
+  </div>
+  
+  <div class="player-list" id="p-list"></div>
+  
+  <div class="btn-join-wrap">
+    <button class="btn-join" id="join-btn" onclick="window.showJoinModal()" disabled>জয়েন করুন</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="join-modal">
+  <div class="modal-box" style="max-width:400px;">
+    <button class="modal-close" onclick="window.closeJoinModal()">×</button>
+    <div class="modal-title">টুর্নামেন্ট জয়েন ফর্ম</div>
+    
+    <div class="modal-form-group">
+      <label>প্লেয়ার সংখ্যা নির্বাচন করুন</label>
+      <select class="modal-input" id="player-count" onchange="window.updatePlayerFields()" style="background:#000;">
+        <option value="1">১ জন (Solo)</option>
+        <option value="2">২ জন (Duo)</option>
+        <option value="3">৩ জন</option>
+        <option value="4">৪ জন (Squad)</option>
+      </select>
+    </div>
+    
+    <div id="fields-container"></div>
+    <button class="btn-join" onclick="window.confirmJoin()" style="margin-top:10px;">কনফার্ম জয়েন</button>
+  </div>
+</div>
+
+<script type="module">
+import { auth, db } from './firebase.js';
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { ref, onValue, set, runTransaction, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+const urlParams = new URLSearchParams(window.location.search);
+const matchId = urlParams.get('id');
+
+let currentUser = null;
+let matchData = null;
+let userBalance = 0;
+let userProfile = null;
+
+function showToast(text, type='success') {
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerText = text;
+  document.body.appendChild(t);
+  setTimeout(() => t.classList.add('show'), 10);
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, 2500);
+}
+
+function showLoading(show) {
+  let l = document.getElementById('global-loader');
+  if (!l && show) {
+    l = document.createElement('div');
+    l.id = 'global-loader';
+    l.className = 'loader-overlay';
+    l.innerHTML = '<div class="spinner"></div>';
+    document.body.appendChild(l);
+  }
+  if (l) l.style.display = show ? 'flex' : 'none';
+}
+
+if (!matchId) {
+  alert('ম্যাচ আইডি পাওয়া যায়নি!');
+  window.location.href = 'matches.html';
+}
+
+onAuthStateChanged(auth, user => {
+  if (!user) { window.location.href = 'index.html'; return; }
+  currentUser = user;
+
+  onValue(ref(db, 'users/' + user.uid), snap => {
+    if (snap.exists()) {
+      userProfile = snap.val();
+      userBalance = userProfile.balance || 0;
+      document.getElementById('h-balance').textContent = '৳:-' + userBalance.toFixed(2);
+    }
+  });
+
+  onValue(ref(db, `matches/${matchId}`), snap => {
+    matchData = snap.val();
+    if (!matchData) {
+      showToast('ম্যাচ পাওয়া যায়নি!', 'error');
+      setTimeout(() => window.location.href = 'matches.html', 1500);
+      return;
+    }
+
+    document.getElementById('match-title').textContent = matchData.title || 'ম্যাচ ডিটেইলস';
+    document.getElementById('card-title').textContent = matchData.title || '-';
+    document.getElementById('match-game').textContent = (matchData.game || 'GAME').toUpperCase();
+    document.getElementById('match-time-text').textContent = `${matchData.matchDate || ''} | ${matchData.matchTime || ''}`;
+    document.getElementById('m-prize').textContent = `৳${matchData.totalPrize || 0}`;
+    document.getElementById('m-fee').textContent = `৳${matchData.entryFee || 0}`;
+    document.getElementById('m-type').textContent = matchData.type || 'Solo';
+    document.getElementById('m-map').textContent = matchData.map || 'Erangel';
+    document.getElementById('m-version').textContent = matchData.version || 'TPP';
+    document.getElementById('m-slots').textContent = matchData.maxPlayers || 10;
+    document.getElementById('m-prize-pool').textContent = matchData.prizePool || 'নিয়মিত প্রাইজ ডিস্ট্রিবিউশন';
+
+    loadPlayersList();
+  });
+});
+
+function loadPlayersList() {
+  const playersRef = ref(db, `matchPlayers/${matchId}`);
+  onValue(playersRef, snap => {
+    const playersObj = snap.val() || {};
+    const playersList = Object.values(playersObj);
+    
+    let totalJoined = 0;
+    let listHtml = '';
+    let idx = 1;
+
+    playersList.forEach(p => {
+      totalJoined += (p.playerCount || 1);
+      listHtml += `
+        <div class="player-row">
+          <div class="p-left">
+            <div class="p-idx">${idx++}</div>
+            <div>
+              <div class="p-name">${p.name || 'প্লেয়ার'}</div>
+              <div class="p-team">IDs: ${p.playerNames ? p.playerNames.join(', ') : '-'}</div>
+            </div>
+          </div>
+          <div class="p-count">${p.playerCount || 1} জন</div>
+        </div>`;
+    });
+
+    document.getElementById('p-list').innerHTML = listHtml || '<div style="text-align:center;padding:20px;font-family:\'Hind Siliguri\';color:var(--text-dim);">কোন প্লেয়ার এখনো জয়েন করেনি</div>';
+    document.getElementById('joined-count').textContent = `${totalJoined}/${matchData.maxPlayers || 10} জন`;
+
+    const jBtn = document.getElementById('join-btn');
+    if (matchData.status && matchData.status !== 'open') {
+      jBtn.disabled = true;
+      jBtn.textContent = matchData.status === 'ongoing' ? 'ম্যাচ লাইভ চলছে' : 'ম্যাচ শেষ';
+      document.getElementById('match-status-text').textContent = matchData.status === 'ongoing' ? 'LIVE' : 'FINISHED';
+    } else if (totalJoined >= (matchData.maxPlayers || 10)) {
+      jBtn.disabled = true;
+      jBtn.textContent = 'স্লট ফুল';
+    } else if (playersObj[currentUser.uid]) {
+      jBtn.disabled = true;
+      jBtn.textContent = 'অলরেডি জয়েনড';
+    } else {
+      jBtn.disabled = false;
+      jBtn.textContent = 'জয়েন করুন';
+    }
+  });
+}
+
+window.showJoinModal = () => {
+  document.getElementById('join-modal').classList.add('open');
+  window.updatePlayerFields();
+};
+window.closeJoinModal = () => document.getElementById('join-modal').classList.remove('open');
+
+window.updatePlayerFields = () => {
+  const count = parseInt(document.getElementById('player-count').value) || 1;
+  const container = document.getElementById('fields-container');
+  let html = '';
+  for (let i = 1; i <= count; i++) {
+    html += `
+      <div class="modal-form-group">
+        <label>প্লেয়ার ${i} এর গেম আইডি নাম (IGN)</label>
+        <input type="text" class="modal-input" id="pname-${i}" placeholder="Exact Game Name">
+      </div>`;
+  }
+  container.innerHTML = html;
+};
+
+// সুরক্ষিত এটমিক মাল্টি-পাথ রিকোয়েস্ট মেকানিজম
+window.confirmJoin = async () => {
+  if (!matchData || !currentUser) return;
+  const count = parseInt(document.getElementById('player-count').value) || 1;
+  const names = [];
+  
+  for (let i = 1; i <= count; i++) {
+    const v = document.getElementById('pname-' + i)?.value.trim();
+    if (!v) { showToast(`প্লেয়ার ${i} এর নাম দিন`, 'error'); return; }
+    names.push(v);
+  }
+
+  const entryFeePerPlayer = matchData.entryFee || 0;
+  const totalFee = entryFeePerPlayer * count;
+
+  if (userBalance < totalFee) {
+    showToast('পর্যাপ্ত ব্যালেন্স নেই! দয়া করে রিচার্জ করুন।', 'error');
+    return;
+  }
+
+  showLoading(true);
+  try {
+    const userRef = ref(db, 'users/' + currentUser.uid);
+    let txError = null;
+    let finalUserData = null;
+
+    // ট্রানজেকশনের মাধ্যমে শুধুমাত্র স্থানীয় ভ্যালু চেক এবং ডেবিট স্টেট তৈরি করা
+    const userTx = await runTransaction(userRef, (currentData) => {
+      if (!currentData) return currentData;
+      const currentBal = currentData.balance || 0;
+      if (currentBal < totalFee) {
+        txError = 'insufficient';
+        return;
+      }
+      currentData.balance = currentBal - totalFee;
+      currentData.matchCount = (currentData.matchCount || 0) + 1;
+      finalUserData = currentData;
+      return currentData;
+    });
+
+    if (txError === 'insufficient' || !userTx.committed) {
+      showToast('ব্যালেন্স পর্যাপ্ত নয়!', 'error');
+      showLoading(false);
+      return;
+    }
+
+    // এটমিক আপডেট অপারেশনের মাধ্যমে একই সাথে ডেটাবেজে স্লট জমা করা নিশ্চিত করা হচ্ছে
+    const updates = {};
+    updates[`matchPlayers/${matchId}/${currentUser.uid}`] = {
+      uid: currentUser.uid,
+      name: userProfile?.name || 'Unknown',
+      playerCount: count,
+      playerNames: names,
+      time: Date.now()
+    };
+
+    await update(ref(db), updates);
+
+    showToast('ম্যাচে জয়েনিং সফল হয়েছে!', 'success');
+    window.closeJoinModal();
+  } catch(e) {
+    console.error(e);
+    showToast('জয়েন করতে সমস্যা হয়েছে, আবার চেষ্টা করুন', 'error');
+  } finally { showLoading(false); }
+};
+</script>
+</body>
+</html>

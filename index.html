@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mr.Mostafizur</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #000; }
+  .auth-wrap { width: 100%; max-width: 480px; padding: 20px; }
+  .auth-card {
+    background: #0d1a1a;
+    border: 1.5px solid rgba(0,255,255,0.2);
+    border-radius: 20px;
+    padding: 36px 24px 28px;
+    box-shadow: 0 0 40px rgba(0,255,255,0.08);
+  }
+  .auth-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--cyan);
+    text-align: center;
+    margin-bottom: 6px;
+    text-shadow: 0 0 20px var(--cyan-glow);
+    letter-spacing: 2px;
+  }
+  .auth-sub {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 13px;
+    font-family: 'Hind Siliguri', sans-serif;
+    margin-bottom: 32px;
+  }
+  .form-group { position: relative; margin-bottom: 20px; }
+  .form-group label {
+    display: block;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .form-input {
+    width: 100%;
+    background: rgba(255,255,255,0.03);
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: #fff;
+    font-size: 14px;
+    transition: all 0.3s;
+  }
+  .form-input:focus {
+    border-color: var(--cyan);
+    background: rgba(0,255,255,0.02);
+    box-shadow: 0 0 10px rgba(0,255,255,0.1);
+  }
+  .btn-auth {
+    width: 100%;
+    background: linear-gradient(90deg, var(--cyan-dim), var(--cyan));
+    border: none;
+    border-radius: 10px;
+    padding: 14px;
+    color: #000;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 0 15px var(--cyan-glow);
+    margin-top: 10px;
+    transition: transform 0.2s;
+  }
+  .btn-auth:active { transform: scale(0.98); }
+  .auth-switch {
+    text-align: center;
+    margin-top: 24px;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .auth-link { color: var(--cyan); cursor: pointer; font-weight: 600; text-decoration: underline; margin-left: 4px; }
+  
+  /* Modal styling */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 5000; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: auto; }
+</style>
+</head>
+<body>
+
+<div class="auth-wrap">
+  <div class="auth-card" id="register-view">
+    <div class="auth-title">Gaming Tournament Zone BD</div>
+    <div class="auth-sub">নতুন অ্যাকাউন্ট তৈরি করে টুর্নামেন্টে অংশ নিন</div>
+    
+    <div class="form-group">
+      <label>আপনার সম্পূর্ণ নাম</label>
+      <input type="text" class="form-input" id="signup-name" placeholder="যেমন: Mr.Mostafizur">
+    </div>
+    <div class="form-group">
+      <label>ইমেইল অ্যাড্রেস</label>
+      <input type="email" class="form-input" id="signup-email" placeholder="example@mail.com">
+    </div>
+    <div class="form-group">
+      <label>মোবাইল নম্বর</label>
+      <input type="tel" class="form-input" id="signup-phone" placeholder="01XXXXXXXXX">
+    </div>
+    <div class="form-group">
+      <label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
+      <input type="password" class="form-input" id="signup-pass" placeholder="******">
+    </div>
+    <div class="form-group">
+      <label>পাসওয়ার্ড নিশ্চিত করুন</label>
+      <input type="password" class="form-input" id="signup-confirm" placeholder="******">
+    </div>
+    
+    <button class="btn-auth" onclick="window.doRegister()">রেজিস্ট্রেশন করুন</button>
+    
+    <div class="auth-switch">
+      আগেই অ্যাকাউন্ট তৈরি করেছেন?<span class="auth-link" onclick="window.openLogin()">লগইন করুন</span>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="login-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="window.closeLogin()">×</button>
+    <div class="modal-title" style="text-align:center; font-family:'Orbitron'; color:var(--cyan); font-size:20px; letter-spacing:1px;">USER LOGIN</div>
+    
+    <div class="form-group">
+      <label>ইমেইল অ্যাড্রেস</label>
+      <input type="email" class="form-input" id="login-email" placeholder="example@mail.com">
+    </div>
+    <div class="form-group">
+      <label>পাসওয়ার্ড</label>
+      <input type="password" class="form-input" id="login-pass" placeholder="******">
+    </div>
+    
+    <button class="btn-auth" onclick="window.doLogin()">লগইন নিশ্চিত করুন</button>
+  </div>
+</div>
+
+<script type="module">
+import { auth, db } from './firebase.js';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { ref, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+function showToast(text, type='success') {
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerText = text;
+  document.body.appendChild(t);
+  setTimeout(() => t.classList.add('show'), 10);
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, 2500);
+}
+
+function showLoading(show) {
+  let l = document.getElementById('global-loader');
+  if (!l && show) {
+    l = document.createElement('div');
+    l.id = 'global-loader';
+    l.className = 'loader-overlay';
+    l.innerHTML = '<div class="spinner"></div>';
+    document.body.appendChild(l);
+  }
+  if (l) l.style.display = show ? 'flex' : 'none';
+}
+
+window.openLogin = () => document.getElementById('login-modal').classList.add('open');
+window.closeLogin = () => document.getElementById('login-modal').classList.remove('open');
+
+// নিরাপদ এবং লজিক্যাল বাগ-মুক্ত রেজিস্ট্রেশন
+window.doRegister = async () => {
+  const name = document.getElementById('signup-name').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  const phone = document.getElementById('signup-phone').value.trim();
+  const pass = document.getElementById('signup-pass').value;
+  const confirm = document.getElementById('signup-confirm').value;
+
+  if (!name || !email || !phone || !pass) return showToast('সব ঘর পূরণ করুন', 'error');
+  if (pass !== confirm) return showToast('পাসওয়ার্ড মিলছে না', 'error');
+  if (pass.length < 6) return showToast('পাসওয়ার্ড কমপক্ষে ৬ অক্ষর', 'error');
+
+  showLoading(true);
+  let createdUser = null;
+  
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+    createdUser = cred.user;
+    const uid = createdUser.uid;
+    
+    // ডাটাবেজে সম্পূর্ণ ডাটা রাইট হওয়া প্রমিজ দিয়ে হ্যান্ডেল করা হয়েছে
+    await set(ref(db, 'users/' + uid), {
+      name, email, phone,
+      balance: 0,
+      uid,
+      photoURL: '',
+      totalEarned: 0,
+      matchCount: 0,
+      createdAt: Date.now()
+    });
+    
+    showToast('অ্যাকাউন্ট তৈরি হয়েছে!', 'success');
+    setTimeout(() => window.location.href = 'home.html', 1200);
+  } catch(e) {
+    // ডাটাবেজ ফেইল করলে ফ্যান্টম/ফাঁকা আইডি রোধে অথ ডিলিট অপারেশন
+    if (createdUser) {
+      try { await createdUser.delete(); } catch(err) { console.error("Clean-up failed:", err); }
+    }
+    const msgs = { 
+      'auth/email-already-in-use': 'এই ইমেইল আগেই ব্যবহার হয়েছে', 
+      'auth/invalid-email': 'ইমেইল সঠিক নয়',
+      'auth/weak-password': 'পাসওয়ার্ডটি অত্যন্ত দুর্বল'
+    };
+    showToast(msgs[e.code] || 'রেজিস্ট্রেশন ব্যর্থ হয়েছে, আবার চেষ্টা করুন', 'error');
+  } finally { showLoading(false); }
+};
+
+window.doLogin = async () => {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  if (!email || !pass) return showToast('সব ঘর পূরণ করুন', 'error');
+
+  showLoading(true);
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+    showToast('লগইন সফল হয়েছে!', 'success');
+    setTimeout(() => window.location.href = 'home.html', 1000);
+  } catch(e) {
+    const msgs = { 'auth/user-not-found': 'ইউজার পাওয়া যায়নি', 'auth/wrong-password': 'ভুল পাসওয়ার্ড' };
+    showToast(msgs[e.code] || 'লগইন করতে সমস্যা হয়েছে', 'error');
+  } finally { showLoading(false); }
+};
+</script>
+</body>
+</html>
